@@ -93,6 +93,35 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'>
+<script>
+// iPhone 從桌面圖示打開時,轉直再轉橫會留下一列黑的(系統替狀態列讓的位置沒收回)。改成網頁佔滿整個螢幕,
+// 瀏海與手勢條由遊戲自己避開(ScreenMetrics.web_safe_area 讀 dogWorldInsets;docs/controls.md 二「裝到手機桌面」)。
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+	document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
+	const style = document.createElement('style');
+	style.textContent = 'html, body { position: fixed; inset: 0; } #canvas { position: fixed; left: 0; top: 0; }'
+		+ ' #safe-probe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }';
+	document.head.appendChild(style);
+	let probe = null;
+	// 四邊要讓出多少(左,上,右,下;畫布的像素)
+	window.dogWorldInsets = function () {
+		if (!probe) {
+			probe = document.createElement('div');
+			probe.id = 'safe-probe';
+			document.body.appendChild(probe);
+		}
+		const box = getComputedStyle(probe);
+		const ratio = window.devicePixelRatio || 1;
+		return [box.paddingLeft, box.paddingTop, box.paddingRight, box.paddingBottom].map((side) => (parseFloat(side) || 0) * ratio).join(',');
+	};
+	// 轉完方向後把被系統捲開的頁面捲回原位(轉場動畫約半秒,多試幾次)
+	const settle = () => [0, 300, 800].forEach((wait) => setTimeout(() => window.scrollTo(0, 0), wait));
+	window.addEventListener('orientationchange', settle);
+	window.addEventListener('resize', settle);
+}
+</script>
 <script>
 // 遊戲沒有用區域光與聚光燈(tests/export_check_rules_tests.gd 會檢查):Godot 編每個有光照的著色器時都會編進去,
 // 區域光讓每個多花約 0.5 秒(Windows 的瀏覽器),第一次進港邊要多等好幾秒。用引擎自己的開關關掉(docs/export.md 六)。
@@ -146,7 +175,7 @@ if (typeof AudioWorklet !== 'undefined') {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19711464,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19712488,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
