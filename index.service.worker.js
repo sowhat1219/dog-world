@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798708614|16902715';
+const CACHE_VERSION = '1798711207|16871065';
 /** @type {string} */
 const CACHE_PREFIX = '狗狗世界-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
